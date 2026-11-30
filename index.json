@@ -1,0 +1,39 @@
+{
+  "version": "v1",
+  "blocklist": [],
+  "assetlib_auth_method": "PER_LIBRARY",
+  "data": [
+    {
+      "schema_version": "1.0.0",
+      "id": "asset_downloader",
+      "name": "Asset Downloader Addon",
+      "tagline": "Free models, materials and HDRI skies from many websites",
+      "version": "1.6.0",
+      "type": "add-on",
+      "maintainer": "Abdulrahman Gomaa & Pankey",
+      "license": [
+        "SPDX:GPL-3.0-or-later"
+      ],
+      "blender_version_min": "5.3.0",
+      "copyright": [
+        "2026 Abdulrahman Gomaa & Pankey"
+      ],
+      "permissions": {
+        "network": "Search and download free assets from asset websites",
+        "files": "Save downloads to your library folder and import them",
+        "clipboard": "Copy scene credits and paste website tokens"
+      },
+      "tags": [
+        "Import-Export",
+        "Material",
+        "Lighting"
+      ],
+      "platforms": [
+        "windows-x64"
+      ],
+      "archive_url": "./Asset_Downloader_Addon-1.6.0.zip",
+      "archive_size": 115682,
+      "archive_hash": "sha256:bb7a166eb79d6b55f19892a18df7029f93c830d9c90e271a05768e6f7578dfda"
+    }
+  ]
+}
