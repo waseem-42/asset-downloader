@@ -1,36 +1,252 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en">
 <head>
-  <meta charset="utf-8">
-  <title>Blender Extensions</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asset Downloader for Blender</title>
+<meta name="description" content="Free 3D models, materials and HDRI skies from many websites, searched and added from inside Blender.">
+<style>
+  :root {
+    --bg: #161616;
+    --panel: #222222;
+    --panel-2: #2b2b2b;
+    --line: #363636;
+    --text: #e8e8e8;
+    --dim: #a3a3a3;
+    --accent: #4772b3;
+    --accent-2: #5b8ad6;
+    --ok: #6fbf73;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  a { color: var(--accent-2); }
+  code, .mono { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: .92em; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+
+  header.top { border-bottom: 1px solid var(--line); }
+  header.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; letter-spacing: .2px; white-space: nowrap; }
+  .brand svg { flex: none; }
+  .badge { font-size: 12px; color: var(--dim); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+
+  .hero { padding: 56px 0 28px; }
+  .hero h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.15; margin: 0 0 14px; letter-spacing: -.5px; }
+  .hero p.lead { font-size: clamp(16px, 2.2vw, 19px); color: var(--dim); max-width: 680px; margin: 0 0 26px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 8px;
+    font-weight: 600; text-decoration: none; border: 1px solid var(--line); color: var(--text);
+    background: var(--panel-2); cursor: pointer; font-size: 15px;
+  }
+  .btn:hover { border-color: #4a4a4a; background: #323232; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { background: var(--accent-2); border-color: var(--accent-2); }
+  .hint { color: var(--dim); font-size: 13px; margin-top: 10px; }
+
+  .shot { margin: 34px 0 0; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: #303030; }
+  .shot img { display: block; width: 100%; height: auto; }
+  .caption { color: var(--dim); font-size: 13px; margin: 8px 2px 0; }
+
+  section { padding: 44px 0 8px; }
+  h2 { font-size: 24px; margin: 0 0 18px; letter-spacing: -.2px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+  .card h3 { margin: 0 0 6px; font-size: 16px; }
+  .card p { margin: 0; color: var(--dim); font-size: 14.5px; }
+
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+  .steps ol { margin: 8px 0 0; padding-left: 20px; color: var(--dim); font-size: 14.5px; }
+  .steps li { margin: 4px 0; }
+  .steps b { color: var(--text); font-weight: 600; }
+  .tag { display: inline-block; font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: var(--ok); margin-bottom: 4px; font-weight: 700; }
+  .url {
+    display: flex; gap: 8px; align-items: stretch; margin-top: 12px; background: #141414;
+    border: 1px solid var(--line); border-radius: 8px; padding: 4px 4px 4px 12px;
+  }
+  .url span { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; align-self: center; font-size: 13px; }
+  .url button { padding: 7px 12px; font-size: 13px; }
+
+  .sites { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .chip { background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 14px; }
+  .chip small { color: var(--dim); }
+
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+  .fact { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 18px; }
+  .fact .k { color: var(--dim); font-size: 13px; }
+  .fact .v { font-weight: 600; margin-top: 2px; }
+
+  footer { border-top: 1px solid var(--line); margin-top: 56px; padding: 22px 0 40px; color: var(--dim); font-size: 13.5px; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; }
+
+  @media (max-width: 420px) { .badge { display: none; } }
+  @media (max-width: 560px) {
+    .hero { padding-top: 36px; }
+    .btn { width: 100%; justify-content: center; }
+    .url { flex-direction: column; padding: 10px; }
+    .url button { width: 100%; }
+  }
+</style>
 </head>
 <body>
-<p>Blender Extension Listing:</p>
-<p>Add-on</p>
-<hr>
-<table>
-  <tr>
-    <th>ID</th>
-    <th>Name</th>
-    <th>Description</th>
-    <th>Website</th>
-    <th>Blender Versions</th>
-    <th>Python Versions</th>
-    <th>Platforms</th>
-    <th>Size</th>
-  </tr>
-  <tr>
-    <td><tt><a href="./Asset_Downloader_Addon-1.7.0.zip?repository=.%2Findex.json&blender_version_min=5.3.0&platforms=windows-x64">asset_downloader-1.7.0</a></tt></td>
-    <td>Asset Downloader Addon</td>
-    <td>Free models, materials and HDRI skies from many websites</td>
-    <td>~</td>
-    <td>5.3.0 - ~</td>
-    <td>all</td>
-    <td>windows-x64</td>
-    <td>120.0KB</td>
-  </tr>
-</table>
 
-<center><p>Built 2026-12-03, 13:09</p></center>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+        <rect x="1" y="1" width="24" height="24" rx="6" fill="#4772b3"/>
+        <path d="M13 6v9m0 0-4-4m4 4 4-4M7.5 19h11" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Asset Downloader
+    </div>
+    <span class="badge" id="ver-badge">Version 1.7.0 · Blender 5.3+</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <h1>Free 3D assets from many websites, without leaving Blender.</h1>
+    <p class="lead">Search models, materials and HDRI skies from Poly Haven, BlenderKit, ambientCG,
+      Smithsonian 3D and Sketchfab in one place. Click a result and it lands in your scene at real size,
+      with its license and credits kept.</p>
+    <div class="actions">
+      <a class="btn primary" id="download" href="./Asset_Downloader_Addon-1.7.0.zip?repository=.%2Findex.json&amp;blender_version_min=5.3.0&amp;platforms=windows-x64">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8m0 0L4.5 6.5M8 10l3.5-3.5M2.5 13.5h11" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span id="download-label">Download 1.7.0</span>
+      </a>
+      <a class="btn" href="#install">How to install</a>
+    </div>
+    <p class="hint">Tip: drag the Download button into a Blender window to install it right away.</p>
+
+    <figure class="shot" style="margin-left:0;margin-right:0">
+      <img src="asset-bar.png" width="1400" height="406"
+           alt="The Asset Downloader bar across the top of Blender's 3D View, showing chair results and a card with details for one of them">
+    </figure>
+    <p class="caption">The asset bar: search in the 3D View header, results across the top of the viewport.</p>
+  </div>
+
+  <section>
+    <h2>What it does</h2>
+    <div class="grid">
+      <div class="card"><h3>Asset bar in the 3D View</h3><p>Type in the header, and the results show as pictures across the top of the viewport. Click one to add it, scroll with the wheel.</p></div>
+      <div class="card"><h3>Models, materials, skies</h3><p>Models go in the scene on the ground at the 3D cursor. Materials go on the selected objects. Skies become the world, with rotation and brightness controls.</p></div>
+      <div class="card"><h3>Licenses you can read</h3><p>Every result shows its license, whether it's OK for commercial use, and who to credit. Filter to CC0 or commercial-friendly only.</p></div>
+      <div class="card"><h3>Your own library</h3><p>Downloads stay on your PC, so the next time there's nothing to download. Optionally added to Blender's Asset Browser.</p></div>
+      <div class="card"><h3>Favorites and history</h3><p>Star what you like, download a whole page or all favorites at once, and copy credits for everything in your scene.</p></div>
+      <div class="card"><h3>Sized and safe</h3><p>Real-world scale, optional fit-to-size and low-poly settings. Scripts inside downloaded .blend files never run.</p></div>
+    </div>
+  </section>
+
+  <section id="install">
+    <h2>Install</h2>
+    <div class="steps">
+      <div class="card">
+        <span class="tag">Recommended</span>
+        <h3>Get updates automatically</h3>
+        <ol>
+          <li>In Blender, open <b>Edit › Preferences › Get Extensions</b>.</li>
+          <li>Open <b>Repositories</b> (top right), click <b>+</b>, then <b>Add Remote Repository</b>.</li>
+          <li>Paste the address below and turn on <b>Check for Updates on Startup</b>.</li>
+          <li>Search <b>Asset Downloader</b> in Get Extensions and click <b>Install</b>.</li>
+        </ol>
+        <div class="url">
+          <span class="mono" id="repo-url">https://waseem-42.github.io/asset-downloader/index.json</span>
+          <button class="btn" id="copy" type="button">Copy</button>
+        </div>
+      </div>
+      <div class="card">
+        <span class="tag" style="color:var(--dim)">Manual</span>
+        <h3>Install the ZIP</h3>
+        <ol>
+          <li>Download the ZIP with the button above.</li>
+          <li>Drag it into the Blender window, or use <b>Edit › Preferences › Add-ons</b>, the arrow at the top, <b>Install from Disk</b>.</li>
+          <li>Turn on <b>Allow Online Access</b> in <b>Preferences › System › Network</b>.</li>
+        </ol>
+        <p style="margin-top:12px">Then open it from the 3D View header, or the <b>Tool</b> tab of the sidebar (N).</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Websites</h2>
+    <div class="sites">
+      <div class="card">
+        <h3>Search and download inside Blender</h3>
+        <div class="chips">
+          <span class="chip">Poly Haven</span>
+          <span class="chip">BlenderKit <small>free assets</small></span>
+          <span class="chip">ambientCG</span>
+          <span class="chip">Smithsonian 3D</span>
+          <span class="chip">Sketchfab <small>one-time sign-in</small></span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Opened in your browser</h3>
+        <div class="chips">
+          <span class="chip">Fab</span><span class="chip">CGTrader</span><span class="chip">TurboSquid</span>
+          <span class="chip">Free3D</span><span class="chip">Poly Pizza</span><span class="chip">Thingiverse</span>
+        </div>
+        <p style="margin-top:12px">Your search opens on the site. A model you download there is offered for import as soon as it finishes.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Requirements</h2>
+    <div class="facts">
+      <div class="fact"><div class="k">Blender</div><div class="v" id="req-blender">5.3 or newer</div></div>
+      <div class="fact"><div class="k">System</div><div class="v">Windows 64-bit</div></div>
+      <div class="fact"><div class="k">Internet</div><div class="v">Allow Online Access on</div></div>
+      <div class="fact"><div class="k">Download size</div><div class="v" id="req-size">120 KB</div></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Asset Downloader by Abdulrahman Gomaa &amp; Pankey · GPL-3.0-or-later</span>
+    <span>Assets keep the license of the website they come from.</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var repo = new URL("index.json", location.href).href;
+  var urlEl = document.getElementById("repo-url");
+  if (location.protocol.indexOf("http") === 0) urlEl.textContent = repo;
+
+  document.getElementById("copy").addEventListener("click", function () {
+    var b = this, text = urlEl.textContent;
+    function done() { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy"; }, 1600); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { select(); });
+    } else { select(); }
+    function select() {
+      var r = document.createRange(); r.selectNodeContents(urlEl);
+      var s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    }
+  });
+
+  // The newest version from the repository index, so the page never needs editing per release.
+  fetch("index.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
+    var p = (j.data || []).filter(function (d) { return d.id === "asset_downloader"; })[0];
+    if (!p) return;
+    var min = (p.blender_version_min || "5.3.0").replace(/\.0$/, "");
+    var link = p.archive_url + "?repository=" + encodeURIComponent("./index.json") +
+      "&blender_version_min=" + encodeURIComponent(p.blender_version_min || "") +
+      (p.platforms ? "&platforms=" + encodeURIComponent(p.platforms.join(",")) : "");
+    document.getElementById("download").href = link;
+    document.getElementById("download-label").textContent = "Download " + p.version;
+    document.getElementById("ver-badge").textContent = "Version " + p.version + " · Blender " + min + "+";
+    document.getElementById("req-blender").textContent = min + " or newer";
+    if (p.archive_size) document.getElementById("req-size").textContent = Math.round(p.archive_size / 1024) + " KB";
+  }).catch(function () {});
+})();
+</script>
 </body>
 </html>
