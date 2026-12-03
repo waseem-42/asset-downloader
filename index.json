@@ -8,7 +8,7 @@
       "id": "asset_downloader",
       "name": "Asset Downloader Addon",
       "tagline": "Free models, materials and HDRI skies from many websites",
-      "version": "1.6.0",
+      "version": "1.7.0",
       "type": "add-on",
       "maintainer": "Abdulrahman Gomaa & Pankey",
       "license": [
@@ -31,9 +31,9 @@
       "platforms": [
         "windows-x64"
       ],
-      "archive_url": "./Asset_Downloader_Addon-1.6.0.zip",
-      "archive_size": 115682,
-      "archive_hash": "sha256:bb7a166eb79d6b55f19892a18df7029f93c830d9c90e271a05768e6f7578dfda"
+      "archive_url": "./Asset_Downloader_Addon-1.7.0.zip",
+      "archive_size": 122926,
+      "archive_hash": "sha256:a5aec00e6dc6310dd8245d0c42b16683d4385b19daf8f8eccbc999a3dd9674d7"
     }
   ]
 }
